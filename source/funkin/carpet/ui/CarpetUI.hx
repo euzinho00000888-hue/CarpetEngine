@@ -1,6 +1,8 @@
 package funkin.carpet.ui;
 
+import flixel.FlxObject;
 import flixel.FlxSprite;
+import flixel.input.FlxPointer;
 import flixel.group.FlxSpriteGroup;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
@@ -75,6 +77,76 @@ class CarpetTheme
 }
 
 /**
+ * One pointer for every Carpet widget: a finger when there is one, the mouse otherwise.
+ * Reading FlxG.touches directly means these screens do not depend on the platform
+ * turning touches into mouse events, and a tap never fires twice (touch + fake mouse).
+ */
+class CPointer
+{
+  public static var justPressed(get, never):Bool;
+  public static var pressed(get, never):Bool;
+  public static var justReleased(get, never):Bool;
+  public static var x(get, never):Float;
+  public static var y(get, never):Float;
+  public static var screenX(get, never):Float;
+  public static var screenY(get, never):Float;
+
+  /** The touch that is down/just pressed/just released, or the mouse if no touch is active. */
+  public static function current():FlxPointer
+  {
+    #if FLX_TOUCH
+    for (t in FlxG.touches.list)
+      if (t.justPressed) return t;
+    for (t in FlxG.touches.list)
+      if (t.pressed) return t;
+    for (t in FlxG.touches.list)
+      if (t.justReleased) return t;
+    #end
+    return FlxG.mouse;
+  }
+
+  public static function overlaps(obj:FlxObject, ?cam:flixel.FlxCamera):Bool
+  {
+    return current().overlaps(obj, cam);
+  }
+
+  static function get_justPressed():Bool
+  {
+    #if FLX_TOUCH
+    for (t in FlxG.touches.list)
+      if (t.justPressed) return true;
+    #end
+    return FlxG.mouse.justPressed;
+  }
+
+  static function get_pressed():Bool
+  {
+    #if FLX_TOUCH
+    for (t in FlxG.touches.list)
+      if (t.pressed) return true;
+    #end
+    return FlxG.mouse.pressed;
+  }
+
+  static function get_justReleased():Bool
+  {
+    #if FLX_TOUCH
+    for (t in FlxG.touches.list)
+      if (t.justReleased) return true;
+    #end
+    return FlxG.mouse.justReleased;
+  }
+
+  static function get_x():Float return current().x;
+
+  static function get_y():Float return current().y;
+
+  static function get_screenX():Float return current().screenX;
+
+  static function get_screenY():Float return current().screenY;
+}
+
+/**
  * A clickable rectangle with a label. Works with mouse and touch.
  */
 class CButton extends FlxSpriteGroup
@@ -126,9 +198,9 @@ class CButton extends FlxSpriteGroup
       bg.color = FlxColor.interpolate(baseColor, FlxColor.BLACK, 0.5);
       return;
     }
-    var over:Bool = FlxG.mouse.overlaps(bg, cameras != null && cameras.length > 0 ? cameras[0] : null);
+    var over:Bool = CPointer.overlaps(bg, cameras != null && cameras.length > 0 ? cameras[0] : null);
     bg.color = over ? hoverColor : baseColor;
-    if (over && FlxG.mouse.justPressed && onClick != null) onClick();
+    if (over && CPointer.justPressed && onClick != null) onClick();
   }
 }
 
@@ -250,9 +322,9 @@ class CTextField extends FlxSpriteGroup
   {
     super.update(elapsed);
 
-    if (FlxG.mouse.justPressed)
+    if (CPointer.justPressed)
     {
-      if (FlxG.mouse.overlaps(bg, cameras != null && cameras.length > 0 ? cameras[0] : null)) focus();
+      if (CPointer.overlaps(bg, cameras != null && cameras.length > 0 ? cameras[0] : null)) focus();
       else if (focused)
         unfocus();
     }
@@ -396,7 +468,7 @@ class CList extends FlxSpriteGroup
   {
     super.update(elapsed);
     var cam = cameras != null && cameras.length > 0 ? cameras[0] : null;
-    var over:Bool = FlxG.mouse.overlaps(bg, cam);
+    var over:Bool = CPointer.overlaps(bg, cam);
 
     if (over && FlxG.mouse.wheel != 0)
     {
@@ -405,16 +477,16 @@ class CList extends FlxSpriteGroup
       refresh();
     }
 
-    if (over && FlxG.mouse.justPressed)
+    if (over && CPointer.justPressed)
     {
       dragging = true;
       dragMoved = false;
-      dragStartY = FlxG.mouse.screenY;
+      dragStartY = CPointer.screenY;
       dragStartScroll = scroll;
     }
-    if (dragging && FlxG.mouse.pressed)
+    if (dragging && CPointer.pressed)
     {
-      var dy:Float = FlxG.mouse.screenY - dragStartY;
+      var dy:Float = CPointer.screenY - dragStartY;
       if (Math.abs(dy) > rowH * 0.6) dragMoved = true;
       if (dragMoved)
       {
@@ -423,12 +495,12 @@ class CList extends FlxSpriteGroup
         refresh();
       }
     }
-    if (dragging && FlxG.mouse.justReleased)
+    if (dragging && CPointer.justReleased)
     {
       dragging = false;
       if (!dragMoved && over)
       {
-        var idx:Int = scroll + Std.int((FlxG.mouse.screenY - bg.y) / rowH);
+        var idx:Int = scroll + Std.int((CPointer.screenY - bg.y) / rowH);
         if (idx >= 0 && idx < items.length)
         {
           if (idx == selected && onAccept != null) onAccept(idx);

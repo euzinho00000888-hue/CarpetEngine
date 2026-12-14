@@ -309,17 +309,17 @@ class CTextArea extends FlxSpriteGroup
   {
     super.update(elapsed);
     var cam = cameras != null && cameras.length > 0 ? cameras[0] : null;
-    var over:Bool = FlxG.mouse.overlaps(bg, cam);
+    var over:Bool = CPointer.overlaps(bg, cam);
 
-    if (FlxG.mouse.justPressed)
+    if (CPointer.justPressed)
     {
       if (over)
       {
         focus();
-        var row:Int = Std.int((FlxG.mouse.screenY - bg.y) / rowH);
+        var row:Int = Std.int((CPointer.screenY - bg.y) / rowH);
         cursorLine = topLine + row;
         clampCursor();
-        cursorCol = Std.int(Math.max(0, Math.round((FlxG.mouse.screenX - bg.x - GUTTER - 6) / charW)));
+        cursorCol = Std.int(Math.max(0, Math.round((CPointer.screenX - bg.x - GUTTER - 6) / charW)));
         clampCursor();
         refresh();
       }

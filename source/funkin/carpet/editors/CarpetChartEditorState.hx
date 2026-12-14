@@ -626,11 +626,11 @@ class CarpetChartEditorState extends EditorBase
 
   function handleMouse():Void
   {
-    var mx:Float = FlxG.mouse.x;
-    var my:Float = FlxG.mouse.y;
+    var mx:Float = CPointer.x;
+    var my:Float = CPointer.y;
 
     // seek bar
-    if (FlxG.mouse.justPressed && my >= 688 && my <= 712 && mx >= 24 && mx <= 1256 && songLength > 0)
+    if (CPointer.justPressed && my >= 688 && my <= 712 && mx >= 24 && mx <= 1256 && songLength > 0)
     {
       seekTo((mx - 24) / 1232 * songLength);
       return;
@@ -639,7 +639,7 @@ class CarpetChartEditorState extends EditorBase
     var inGrid:Bool = mx >= GRID_X && mx < GRID_X + GRID_W && my >= GRID_Y && my < GRID_Y + GRID_H;
     var timeAt:Float = pos + (my - GRID_Y - HIT_Y) / pxPerMs;
 
-    if (FlxG.mouse.justPressed && inGrid && !CTextField.anyFocused)
+    if (CPointer.justPressed && inGrid && !CTextField.anyFocused)
     {
       var col:Int = Std.int((mx - GRID_X) / LANE_W);
       var d:Int = colToLane(col);
@@ -662,7 +662,7 @@ class CarpetChartEditorState extends EditorBase
       }
     }
 
-    if (FlxG.mouse.pressed && dragNote != null)
+    if (CPointer.pressed && dragNote != null)
     {
       var len:Float = snapTime(timeAt) - dragNote.t;
       if (len >= stepMs * 0.99)
@@ -676,7 +676,7 @@ class CarpetChartEditorState extends EditorBase
       }
     }
 
-    if (FlxG.mouse.justReleased)
+    if (CPointer.justReleased)
     {
       if (pendingDelete != null && !dragMoved)
       {
@@ -753,8 +753,8 @@ class CarpetChartEditorState extends EditorBase
     bd.fillRect(new Rectangle(0, HIT_Y - 1, GRID_W, 3), 0xFFFFFFFF);
 
     // snap preview under the cursor
-    var mx:Float = FlxG.mouse.x;
-    var my:Float = FlxG.mouse.y;
+    var mx:Float = CPointer.x;
+    var my:Float = CPointer.y;
     if (mx >= GRID_X && mx < GRID_X + GRID_W && my >= GRID_Y && my < GRID_Y + GRID_H)
     {
       var col:Int = Std.int((mx - GRID_X) / LANE_W);
