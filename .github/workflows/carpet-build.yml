@@ -34,7 +34,7 @@ env:
 jobs:
   windows:
     if: ${{ inputs.platforms == 'both' || inputs.platforms == 'windows' || github.event_name != 'workflow_dispatch' }}
-    runs-on: windows-latest
+    runs-on: windows-2022
     timeout-minutes: 150
     defaults:
       run:
