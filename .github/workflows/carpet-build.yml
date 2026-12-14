@@ -94,8 +94,8 @@ jobs:
         run: |
           (cd .haxelib/hxcpp/git/tools/hxcpp && haxe compile.hxml)
           (cd .haxelib/lime/git && git submodule update --init --recursive) || true
-          haxelib run lime setup -alias -y
           haxelib run lime rebuild windows -release
+          haxelib run lime setup -alias -y
           touch .env
 
       - name: Build
@@ -189,8 +189,8 @@ jobs:
         run: |
           (cd .haxelib/hxcpp/git/tools/hxcpp && haxe compile.hxml)
           (cd .haxelib/lime/git && git submodule update --init --recursive) || true
+          haxelib run lime rebuild linux -release
           haxelib run lime setup -alias -y
-          haxelib run lime rebuild linux -release || true
           haxelib run lime config ANDROID_SDK "$ANDROID_HOME"
           haxelib run lime config ANDROID_NDK_ROOT "$ANDROID_HOME/ndk/29.0.13113456"
           haxelib run lime config JAVA_HOME "$JAVA_HOME"
