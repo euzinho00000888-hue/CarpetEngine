@@ -195,9 +195,11 @@ jobs:
             libgl1-mesa-dev libegl1-mesa-dev libgles2-mesa-dev libgbm-dev libdrm-dev \
             libasound2-dev libpulse-dev libudev-dev libdbus-1-dev libibus-1.0-dev \
             libsamplerate0-dev libsndio-dev libxv-dev libxxf86vm-dev libxcb1-dev \
+            libpipewire-0.3-dev libjack-dev libusb-1.0-0-dev liburing-dev \
             pkg-config cmake build-essential
 
       - name: Prepare hxcpp and lime
+        timeout-minutes: 25
         run: |
           (cd .haxelib/hxcpp/git/tools/hxcpp && haxe compile.hxml)
           (cd .haxelib/lime/git && git submodule update --init --recursive) || true
