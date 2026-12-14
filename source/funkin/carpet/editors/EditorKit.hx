@@ -616,7 +616,7 @@ class AnimPanel extends FlxSpriteGroup
     if (arr == null) return out;
     for (a in arr)
     {
-      var o:Array<Float> = a.offsets ?? [0, 0];
+      var o:Array<Float> = cast (a.offsets ?? [0, 0]);
       out.push({
         name: a.name,
         prefix: a.prefix ?? '',

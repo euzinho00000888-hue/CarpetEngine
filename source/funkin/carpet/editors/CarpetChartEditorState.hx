@@ -298,7 +298,7 @@ class CarpetChartEditorState extends EditorBase
     else
       tcs[0].bpm = bpm;
     var pd:Dynamic = meta.playData;
-    var diffs:Array<String> = pd.difficulties ?? [];
+    var diffs:Array<String> = cast (pd.difficulties ?? []);
     if (diffs.indexOf(diff) < 0) diffs.push(diff);
     pd.difficulties = diffs;
     if (pd.ratings == null) pd.ratings = {};

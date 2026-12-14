@@ -232,7 +232,7 @@ class PlayerEditorState extends EditorBase
         tRender.value = r < 0 ? 0 : r;
         fAsset.text = s.assetPath ?? '';
         fScale.text = Std.string(s.scale ?? 1);
-        var o:Array<Float> = s.offsets ?? [0, 0];
+        var o:Array<Float> = cast (s.offsets ?? [0, 0]);
         fOffX.text = Std.string(o[0]);
         fOffY.text = Std.string(o[1]);
         panel.setEntries(AnimPanel.fromData(s.animations));

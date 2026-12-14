@@ -210,7 +210,7 @@ jobs:
           touch .env
 
       - name: Build
-        run: haxelib run lime build android -release $BUILD_DEFINES
+        run: haxelib run lime build android -release $BUILD_DEFINES -DEXCLUDE_ARMV7
         timeout-minutes: 150
 
       - name: Sign the APK (so it can be installed)

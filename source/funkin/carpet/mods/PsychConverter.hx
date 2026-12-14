@@ -458,7 +458,7 @@ class PsychConverter
     var psychAnims:Array<Dynamic> = p.animations ?? [];
     for (a in psychAnims)
     {
-      var o:Array<Float> = a.offsets ?? [0, 0];
+      var o:Array<Float> = cast (a.offsets ?? [0, 0]);
       var anim:Dynamic = {
         name: a.anim,
         prefix: a.name,
@@ -471,8 +471,8 @@ class PsychConverter
     }
 
     var image:String = p.image ?? id;
-    var pos:Array<Float> = p.position ?? [0, 0];
-    var cam:Array<Float> = p.camera_position ?? [0, 0];
+    var pos:Array<Float> = cast (p.position ?? [0, 0]);
+    var cam:Array<Float> = cast (p.camera_position ?? [0, 0]);
     var sing:Float = p.sing_duration ?? 4;
 
     var char:Dynamic = {
@@ -531,12 +531,12 @@ class PsychConverter
    */
   public static function convertStage(id:String, p:Dynamic):Dynamic
   {
-    var bf:Array<Float> = p.boyfriend ?? [770, 100];
-    var dad:Array<Float> = p.opponent ?? [100, 100];
-    var gf:Array<Float> = p.girlfriend ?? [400, 130];
-    var camBf:Array<Float> = p.camera_boyfriend ?? [0, 0];
-    var camDad:Array<Float> = p.camera_opponent ?? [0, 0];
-    var camGf:Array<Float> = p.camera_girlfriend ?? [0, 0];
+    var bf:Array<Float> = cast (p.boyfriend ?? [770, 100]);
+    var dad:Array<Float> = cast (p.opponent ?? [100, 100]);
+    var gf:Array<Float> = cast (p.girlfriend ?? [400, 130]);
+    var camBf:Array<Float> = cast (p.camera_boyfriend ?? [0, 0]);
+    var camDad:Array<Float> = cast (p.camera_opponent ?? [0, 0]);
+    var camGf:Array<Float> = cast (p.camera_girlfriend ?? [0, 0]);
     var dx:Float = 220;
     var dy:Float = 785;
     return {

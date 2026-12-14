@@ -178,8 +178,8 @@ class CharacterEditorState extends EditorBase
     fAsset.text = d.assetPath ?? '';
     fScale.text = Std.string(d.scale ?? 1);
     fSing.text = Std.string(d.singTime ?? 1);
-    var o:Array<Float> = d.offsets ?? [0, 0];
-    var c:Array<Float> = d.cameraOffsets ?? [0, 0];
+    var o:Array<Float> = cast (d.offsets ?? [0, 0]);
+    var c:Array<Float> = cast (d.cameraOffsets ?? [0, 0]);
     fOffX.text = Std.string(o[0]);
     fOffY.text = Std.string(o[1]);
     fCamX.text = Std.string(c[0]);

@@ -2,6 +2,7 @@ package funkin.carpet.mods;
 
 import funkin.modding.PolymodHandler;
 import funkin.save.Save;
+import funkin.carpet.mods.PsychConverter.ConvertReport;
 #if sys
 import haxe.Json;
 import haxe.io.Bytes;

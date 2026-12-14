@@ -6,6 +6,7 @@ import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
 import funkin.carpet.mods.ModManager.CarpetModInfo;
 import funkin.carpet.mods.ModManager.CarpetModKind;
+import funkin.carpet.mods.PsychConverter.ConvertReport;
 import funkin.carpet.ui.CarpetUI;
 import funkin.modding.PolymodHandler;
 import funkin.ui.MusicBeatState;
