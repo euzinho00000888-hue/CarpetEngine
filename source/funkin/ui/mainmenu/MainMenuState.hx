@@ -315,22 +315,45 @@ class MainMenuState extends MusicBeatState
     if (controls.ACCEPT) accept();
     if (controls.BACK_P #if android || FlxG.android.justReleased.BACK #end) goBack();
 
-    // Pointer: tap a card, or swipe sideways.
-    if (FlxG.mouse.justPressed)
+    // Pointer: tap a card, or swipe sideways. Uses game coordinates (not window pixels),
+    // and reads touches directly so it also works on phones.
+    var pressed:Bool = FlxG.mouse.justPressed;
+    var released:Bool = FlxG.mouse.justReleased;
+    var px:Float = FlxG.mouse.x;
+    var py:Float = FlxG.mouse.y;
+    #if FLX_TOUCH
+    for (t in FlxG.touches.list)
+    {
+      if (t.justPressed)
+      {
+        pressed = true;
+        px = t.x;
+        py = t.y;
+      }
+      else if (t.justReleased)
+      {
+        released = true;
+        px = t.x;
+        py = t.y;
+      }
+    }
+    #end
+
+    if (pressed)
     {
       swiping = true;
-      swipeStartX = FlxG.mouse.screenX;
+      swipeStartX = px;
     }
-    if (swiping && FlxG.mouse.justReleased)
+    if (swiping && released)
     {
       swiping = false;
-      var dx:Float = FlxG.mouse.screenX - swipeStartX;
+      var dx:Float = px - swipeStartX;
       if (Math.abs(dx) > 80) move(dx < 0 ? 1 : -1);
-      else if (FlxG.mouse.screenY > BAR_HEIGHT && FlxG.mouse.screenY < FlxG.height - BAR_HEIGHT)
+      else if (py > BAR_HEIGHT && py < FlxG.height - BAR_HEIGHT)
       {
         for (i in 0...modes.length)
         {
-          if (FlxG.mouse.screenX >= cardX[i] && FlxG.mouse.screenX <= cardX[i] + CARD_W)
+          if (px >= cardX[i] && px <= cardX[i] + CARD_W)
           {
             if (i == selected) accept();
             else
