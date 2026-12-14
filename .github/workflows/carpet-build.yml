@@ -1,0 +1,224 @@
+# Carpet Engine - builds for Windows and Android on GitHub's own runners.
+#
+# Run it from the Actions tab ("Run workflow") or from a terminal:
+#   gh workflow run carpet-build.yml
+#   gh run watch
+#   gh run download --name CarpetEngine-windows
+#
+# The game's art/audio assets are NOT stored in this repository. The workflow downloads them
+# from FunkinCrew/Funkin.assets (and the icons from Funkin.art) at build time.
+
+name: Carpet Engine build
+
+on:
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: 'What to build'
+        type: choice
+        options: [both, windows, android]
+        default: both
+      lua:
+        description: 'Include the Psych Lua bridge (-DFEATURE_LUA)'
+        type: boolean
+        default: false
+      assets-ref:
+        description: 'Funkin.assets commit/branch to use'
+        type: string
+        default: '724eba9de9e76761d9cefd52169926bc51c760a5'
+
+env:
+  HAXE_VERSION: 4.3.7
+  BUILD_DEFINES: -DGITHUB_BUILD ${{ inputs.lua && '-DFEATURE_LUA' || '' }}
+
+jobs:
+  windows:
+    if: ${{ inputs.platforms == 'both' || inputs.platforms == 'windows' || github.event_name != 'workflow_dispatch' }}
+    runs-on: windows-latest
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout Carpet Engine
+        uses: actions/checkout@v4
+
+      - name: Checkout game assets
+        uses: actions/checkout@v4
+        with:
+          repository: FunkinCrew/Funkin.assets
+          ref: ${{ inputs.assets-ref || '724eba9de9e76761d9cefd52169926bc51c760a5' }}
+          path: assets
+
+      - name: Checkout icons
+        uses: actions/checkout@v4
+        with:
+          repository: FunkinCrew/Funkin.art
+          path: art
+          sparse-checkout: |
+            icons
+
+      - name: Check the logo is there
+        run: |
+          test -f carpet_assets/images/carpet/logo.png || { echo "::error::carpet_assets/images/carpet/logo.png is missing. Copy your logo.png (and logo.xml) there, commit and push."; exit 1; }
+          test -f carpet_assets/images/carpet/logo.xml || { echo "::error::carpet_assets/images/carpet/logo.xml is missing."; exit 1; }
+
+      - name: Install Haxe
+        uses: krdlab/setup-haxe@v1
+        with:
+          haxe-version: ${{ env.HAXE_VERSION }}
+
+      - name: Cache Haxe libraries
+        id: cache-hmm
+        uses: actions/cache@v4
+        with:
+          path: .haxelib
+          key: carpet-haxelib-${{ runner.os }}-${{ hashFiles('hmm.json') }}
+
+      - name: Install Haxe libraries
+        if: steps.cache-hmm.outputs.cache-hit != 'true'
+        run: |
+          haxelib --never newrepo
+          git config --global advice.detachedHead false
+          haxelib --global git haxelib https://github.com/FunkinCrew/haxelib.git || true
+          haxelib --global git hmm https://github.com/FunkinCrew/hmm.git
+          haxelib --global run hmm install -q
+          haxelib --global fixrepo || true
+          haxelib list
+
+      - name: Extra library for Lua
+        if: ${{ inputs.lua }}
+        run: haxelib git hxluajit https://github.com/MAJigsaw77/hxluajit.git
+
+      - name: Prepare hxcpp and lime
+        run: |
+          (cd .haxelib/hxcpp/git/tools/hxcpp && haxe compile.hxml)
+          (cd .haxelib/lime/git && git submodule update --init --recursive) || true
+          haxelib run lime setup -alias -y
+          haxelib run lime rebuild windows -release
+          touch .env
+
+      - name: Build
+        run: haxelib run lime build windows -release $BUILD_DEFINES
+        timeout-minutes: 120
+
+      - name: Zip
+        run: |
+          mkdir -p dist
+          cd export/release/windows/bin
+          7z a -tzip "$GITHUB_WORKSPACE/dist/CarpetEngine-windows.zip" .
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: CarpetEngine-windows
+          path: dist/CarpetEngine-windows.zip
+
+  android:
+    if: ${{ inputs.platforms == 'both' || inputs.platforms == 'android' || github.event_name != 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Free some disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
+          df -h /
+
+      - name: Checkout Carpet Engine
+        uses: actions/checkout@v4
+
+      - name: Checkout game assets
+        uses: actions/checkout@v4
+        with:
+          repository: FunkinCrew/Funkin.assets
+          ref: ${{ inputs.assets-ref || '724eba9de9e76761d9cefd52169926bc51c760a5' }}
+          path: assets
+
+      - name: Checkout icons
+        uses: actions/checkout@v4
+        with:
+          repository: FunkinCrew/Funkin.art
+          path: art
+          sparse-checkout: |
+            icons
+
+      - name: Check the logo is there
+        run: |
+          test -f carpet_assets/images/carpet/logo.png || { echo "::error::carpet_assets/images/carpet/logo.png is missing. Copy your logo.png (and logo.xml) there, commit and push."; exit 1; }
+          test -f carpet_assets/images/carpet/logo.xml || { echo "::error::carpet_assets/images/carpet/logo.xml is missing."; exit 1; }
+
+      - name: Install JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Haxe
+        uses: krdlab/setup-haxe@v1
+        with:
+          haxe-version: ${{ env.HAXE_VERSION }}
+
+      - name: Install Android SDK and NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "build-tools;35.0.0" "ndk;29.0.13113456" "platforms;android-29" "platforms;android-35"
+
+      - name: Cache Haxe libraries
+        id: cache-hmm
+        uses: actions/cache@v4
+        with:
+          path: .haxelib
+          key: carpet-haxelib-${{ runner.os }}-${{ hashFiles('hmm.json') }}
+
+      - name: Install Haxe libraries
+        if: steps.cache-hmm.outputs.cache-hit != 'true'
+        run: |
+          haxelib --never newrepo
+          git config --global advice.detachedHead false
+          haxelib --global git haxelib https://github.com/FunkinCrew/haxelib.git || true
+          haxelib --global git hmm https://github.com/FunkinCrew/hmm.git
+          haxelib --global run hmm install -q
+          haxelib --global fixrepo || true
+          haxelib list
+
+      - name: Extra library for Lua
+        if: ${{ inputs.lua }}
+        run: haxelib git hxluajit https://github.com/MAJigsaw77/hxluajit.git
+
+      - name: Prepare hxcpp and lime
+        run: |
+          (cd .haxelib/hxcpp/git/tools/hxcpp && haxe compile.hxml)
+          (cd .haxelib/lime/git && git submodule update --init --recursive) || true
+          haxelib run lime setup -alias -y
+          haxelib run lime rebuild linux -release || true
+          haxelib run lime config ANDROID_SDK "$ANDROID_HOME"
+          haxelib run lime config ANDROID_NDK_ROOT "$ANDROID_HOME/ndk/29.0.13113456"
+          haxelib run lime config JAVA_HOME "$JAVA_HOME"
+          haxelib run lime config ANDROID_SETUP true
+          touch .env
+
+      - name: Build
+        run: haxelib run lime build android -release $BUILD_DEFINES
+        timeout-minutes: 150
+
+      - name: Sign the APK (so it can be installed)
+        run: |
+          set -e
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          keytool -genkeypair -keystore carpet.keystore -storepass android -keypass android \
+            -alias carpet -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Carpet Engine"
+          mkdir -p dist
+          for apk in $(find export -name '*.apk'); do
+            name=$(basename "$apk" .apk)
+            "$BT/zipalign" -p -f 4 "$apk" "dist/$name-aligned.apk"
+            "$BT/apksigner" sign --ks carpet.keystore --ks-pass pass:android --key-pass pass:android \
+              --out "dist/CarpetEngine-$name.apk" "dist/$name-aligned.apk"
+            rm "dist/$name-aligned.apk"
+          done
+          ls -lh dist
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: CarpetEngine-android
+          path: dist/*.apk

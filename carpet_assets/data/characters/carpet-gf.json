@@ -1,0 +1,114 @@
+{
+  "version": "1.0.2",
+  "name": "Girlfriend (Carpet)",
+  "renderType": "sparrow",
+  "assetPath": "characters/GF_assets",
+  "scale": 1,
+  "singTime": 1.0,
+  "flipX": false,
+  "isPixel": false,
+  "offsets": [
+    0,
+    0
+  ],
+  "cameraOffsets": [
+    0,
+    0
+  ],
+  "animations": [
+    {
+      "name": "cheer",
+      "prefix": "GF Cheer",
+      "offsets": [
+        3,
+        0
+      ],
+      "looped": false,
+      "frameRate": 24
+    },
+    {
+      "name": "sad",
+      "prefix": "gf sad",
+      "offsets": [
+        -2,
+        -21
+      ],
+      "looped": false,
+      "frameRate": 24,
+      "frameIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "name": "danceLeft",
+      "prefix": "GF Dancing Beat",
+      "offsets": [
+        0,
+        -9
+      ],
+      "looped": false,
+      "frameRate": 24,
+      "frameIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ]
+    },
+    {
+      "name": "danceRight",
+      "prefix": "GF Dancing Beat",
+      "offsets": [
+        0,
+        -9
+      ],
+      "looped": false,
+      "frameRate": 24,
+      "frameIndices": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ]
+    }
+  ],
+  "startingAnimation": "danceLeft",
+  "healthIcon": {
+    "id": "gf",
+    "isPixel": false
+  }
+}
