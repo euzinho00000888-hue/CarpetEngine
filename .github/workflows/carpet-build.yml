@@ -185,6 +185,18 @@ jobs:
         if: ${{ inputs.lua }}
         run: haxelib git hxluajit https://github.com/MAJigsaw77/hxluajit.git
 
+      - name: Install Linux build dependencies (for lime.ndll)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwayland-dev libwayland-bin wayland-protocols libxkbcommon-dev \
+            libdecor-0-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev \
+            libxi-dev libxfixes-dev libxinerama-dev libxss-dev libxtst-dev \
+            libgl1-mesa-dev libegl1-mesa-dev libgles2-mesa-dev libgbm-dev libdrm-dev \
+            libasound2-dev libpulse-dev libudev-dev libdbus-1-dev libibus-1.0-dev \
+            libsamplerate0-dev libsndio-dev libxv-dev libxxf86vm-dev libxcb1-dev \
+            pkg-config cmake build-essential
+
       - name: Prepare hxcpp and lime
         run: |
           (cd .haxelib/hxcpp/git/tools/hxcpp && haxe compile.hxml)
