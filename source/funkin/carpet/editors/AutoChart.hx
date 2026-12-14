@@ -279,7 +279,7 @@ class AutoChart
     var rng:Int = opt.seed != 0 ? opt.seed : 1337;
     function rand(n:Int):Int
     {
-      rng = (haxe.Int32.mul(rng, 1103515245) + 12345) & 0x7FFFFFFF;
+      rng = ((rng * 1103515245) + 12345) & 0x7FFFFFFF;
       return (rng >> 8) % n;
     }
 

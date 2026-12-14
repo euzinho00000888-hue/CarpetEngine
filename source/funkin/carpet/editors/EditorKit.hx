@@ -177,11 +177,11 @@ class CTextArea extends FlxSpriteGroup
     {
       var code:Int = s.charCodeAt(i);
       if (code < 32 && code != 9) continue;
-      insert(code == 9 ? '  ' : s.charAt(i));
+      insertText(code == 9 ? '  ' : s.charAt(i));
     }
   }
 
-  function insert(s:String):Void
+  function insertText(s:String):Void
   {
     var l:String = lines[cursorLine];
     lines[cursorLine] = l.substr(0, cursorCol) + s + l.substr(cursorCol);

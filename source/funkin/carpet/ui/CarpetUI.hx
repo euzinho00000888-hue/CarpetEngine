@@ -15,7 +15,7 @@ class CarpetTheme
   public static final GREEN:FlxColor = 0xFF3DDC57;
   public static final GREEN_DARK:FlxColor = 0xFF0B2A12;
   public static final PANEL:FlxColor = 0xFF101510;
-  public static final PANEL_LIGHT:FlxColor = 0xFF1C261C;
+  public static inline final PANEL_LIGHT:FlxColor = 0xFF1C261C;
   public static final TEXT:FlxColor = 0xFFFFFFFF;
   public static final TEXT_DIM:FlxColor = 0xFF9DB89F;
   public static final DANGER:FlxColor = 0xFFFF5252;
