@@ -94,6 +94,7 @@ class CharSelectPlayer extends FunkinSprite implements IBPMSyncedScriptedClass
    * Carpet Engine: loads a Sparrow (PNG + XML) sheet as the select-screen sprite.
    * @return `true` if the sheet was loaded.
    */
+  @:nullSafety(Off)
   function loadSparrowSprite(data:funkin.data.freeplay.player.PlayerData.PlayerCharSelectSpriteData, playSlideAnim:Bool):Bool
   {
     if (data.assetPath == null) return false;
