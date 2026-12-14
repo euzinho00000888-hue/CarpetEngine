@@ -210,6 +210,10 @@ jobs:
           haxelib run lime config JAVA_HOME "$JAVA_HOME"
           haxelib run lime config ANDROID_SETUP true
 
+      - name: Build lime for Android (liblime-64.so)
+        timeout-minutes: 45
+        run: haxelib run lime rebuild android -release -arm64
+
       - name: Build
         run: haxelib run lime build android -release $BUILD_DEFINES -DEXCLUDE_ARMV7 -DNO_FEATURE_MOBILE_ADVERTISEMENTS -DNO_FEATURE_MOBILE_IAP
         timeout-minutes: 150
